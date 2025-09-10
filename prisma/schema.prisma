@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// metadata for each Drive file/folder
+model DriveNode {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  driveId    String   @unique
+  name       String
+  mimeType   String
+  parents    String[] @db.ObjectId
+  size       Int?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime?
+}
+
+// denormalized manifest for a folder (fast reads)
+model FolderIndex {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  folderId  String   @unique
+  children  String[] @db.ObjectId   // references DriveNode ids
+  manifest  Json
+  updatedAt DateTime @updatedAt
+}
